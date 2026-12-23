@@ -1,11 +1,13 @@
 /** Connects scroll, pointer and page elements with the point scene. */
 import { PointScene } from './scene.js';
 import { SHAPES } from './shapes.js';
-import { activeStep, clamp, scenePosition, smoothstep } from './timeline.js';
+import { activeStep, clamp, readingProgress, scenePosition, smoothstep } from './timeline.js';
 
 const calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const calm = calmQuery.matches;
 const smallScreen = window.matchMedia('(max-width: 760px)').matches;
+// Same condition as in the stylesheet: text stands below the scene.
+const stackedLayout = window.matchMedia('(max-width: 760px), (max-aspect-ratio: 85/100)');
 const root = document.documentElement;
 
 calmQuery.addEventListener('change', () => window.location.reload());
@@ -81,7 +83,7 @@ function updateStatements(viewport) {
   for (const { element, words } of statements) {
     const box = element.getBoundingClientRect();
     if (box.bottom < 0 || box.top > viewport) continue;
-    const progress = clamp((viewport * 0.85 - box.top) / (viewport * 0.45 + box.height * 0.6));
+    const progress = readingProgress(box.top / viewport, box.height / viewport, stackedLayout.matches);
     const lit = progress * words.length;
     words.forEach((word, index) => word.classList.toggle('is-lit', index < lit));
   }

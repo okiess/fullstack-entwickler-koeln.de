@@ -29,3 +29,17 @@ export function scenePosition(tops, enter = 0.95, settle = 0.3) {
 export function activeStep(progress, count) {
   return Math.min(count - 1, Math.floor(clamp(progress) * count));
 }
+
+/**
+ * How much of a text is lit up while it is scrolled in, from 0 to 1.
+ * In the stacked layout the animation covers the upper half of the screen, so
+ * the text is complete while it still stands below, but already fully visible.
+ *
+ * @param {number} top upper edge of the text, in viewport heights
+ * @param {number} height height of the text, in viewport heights
+ */
+export function readingProgress(top, height, stacked) {
+  const start = stacked ? 0.97 : 0.85;
+  const end = stacked ? Math.min(0.6, 0.92 - height) : 0.4 - height * 0.6;
+  return clamp((start - top) / (start - end));
+}

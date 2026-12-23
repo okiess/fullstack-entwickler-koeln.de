@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { KIND, LAYER_COUNT, SHAPES, createStack, isInsideRing } from '../assets/js/shapes.js';
-import { activeStep, scenePosition } from '../assets/js/timeline.js';
+import { activeStep, readingProgress, scenePosition } from '../assets/js/timeline.js';
 
 test('every shape delivers exactly the requested number of finite points', () => {
   for (const create of SHAPES) {
@@ -41,4 +41,17 @@ test('active step stays in range', () => {
   assert.equal(activeStep(-1, 6), 0);
   assert.equal(activeStep(0.5, 6), 3);
   assert.equal(activeStep(1, 6), 5);
+});
+
+test('stacked texts are complete below the scene and fully visible', () => {
+  assert.equal(readingProgress(0.97, 0.21, true), 0);
+  assert.equal(readingProgress(0.6, 0.21, true), 1);
+  // A tall text on a small phone completes once its last line is on screen.
+  assert.ok(readingProgress(0.6, 0.47, true) < 1);
+  assert.equal(readingProgress(0.45, 0.47, true), 1);
+});
+
+test('texts beside the scene keep their timing', () => {
+  assert.equal(readingProgress(0.85, 0.3, false), 0);
+  assert.equal(readingProgress(0.22, 0.3, false), 1);
 });

@@ -29,13 +29,3 @@ export function scenePosition(tops, enter = 0.95, settle = 0.3) {
 export function activeStep(progress, count) {
   return Math.min(count - 1, Math.floor(clamp(progress) * count));
 }
-
-/**
- * Font widths for a line of letters: letters near the focus grow, the others
- * give way, so that the line as a whole keeps its length.
- */
-export function letterWidths(centers, focus, { base, amplitude, radius, min, max }) {
-  const gains = centers.map((c) => Math.exp(-(((c - focus) / radius) ** 2)));
-  const mean = gains.reduce((sum, g) => sum + g, 0) / gains.length;
-  return gains.map((g) => clamp(base + (g - mean) * amplitude, min, max));
-}

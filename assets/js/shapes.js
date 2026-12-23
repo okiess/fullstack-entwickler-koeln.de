@@ -11,6 +11,7 @@ export const KIND = {
   GLOW: 2, // resting, glowing
   RIPPLE: 3, // resting, lit by waves running outwards from the origin
   TUNNEL: 4, // rushes along the z axis
+  RIBBON: 5, // x is the position along, y across the ribbon, the shader bends it
   LAYER: 10, // LAYER + n belongs to stack layer n
 };
 
@@ -108,25 +109,17 @@ class ShapeBuilder {
   }
 }
 
-/** The idea: one single trajectory of the Aizawa attractor. */
+/** The idea: a wide ribbon of fine lines, the shader lets it swing slowly. */
 export function createIdea(count) {
-  const data = new Float32Array(count * 4);
-  const [a, b, c, d, e, f] = [0.95, 0.7, 0.6, 3.5, 0.25, 0.1];
-  const dt = 0.012;
-  let [x, y, z] = [0.1, 0, 0];
-  for (let i = -500; i < count; i++) {
-    const dx = (z - b) * x - d * y;
-    const dy = d * x + (z - b) * y;
-    const dz = c + a * z - (z * z * z) / 3 - (x * x + y * y) * (1 + e * z) + f * z * x * x * x;
-    x += dx * dt;
-    y += dy * dt;
-    z += dz * dt;
-    if (i < 0) continue;
-    const core = Math.exp(-(x * x + y * y) * 2.2);
-    data.set([x, z - 0.65, y, KIND.FLOW + Math.min(0.99, 0.3 + core * 0.65)], i * 4);
+  const s = new ShapeBuilder(3);
+  const lines = 54;
+  const halfLength = 6.5;
+  for (let i = 0; i < lines; i++) {
+    const across = (i / (lines - 1)) * 2 - 1;
+    const brightness = 0.22 + 0.72 * ((across + 1) / 2) ** 2.2;
+    s.add(1, KIND.RIBBON, brightness, (u) => [(u * 2 - 1) * halfLength, across, 0]);
   }
-  data[(count - 1) * 4 + 3] = KIND.GLOW + 0.3;
-  return data;
+  return s.build(count);
 }
 
 /** The product: an application window with floating panels, plus a phone. */

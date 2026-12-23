@@ -53,6 +53,16 @@ void resolve(vec4 p, vec4 next, out vec3 position, out vec3 color, out float lig
   } else if (kind == 4.) {
     position.z = mod(p.z + uTime * .9, ${TUNNEL_LENGTH.toFixed(1)}) - ${(TUNNEL_LENGTH - 2).toFixed(1)};
     color = glow(b);
+  } else if (kind == 5.) {
+    float x = p.x, t = uTime;
+    float twist = x * .62 + sin(x * .45 - t * .16) * .7 + t * .13;
+    float width = .78 + .3 * sin(x * .7 + t * .19);
+    position = vec3(
+      x,
+      .34 * sin(x * .85 - t * .24) + p.y * width * cos(twist),
+      .3 * cos(x * .6 + t * .17) + p.y * width * sin(twist));
+    color = glow(b);
+    light = .3 + b * .6;
   } else if (kind >= 10.) {
     float offset = kind - 10. - uLayer;
     float lit = 1. - smoothstep(0., .9, abs(offset));
@@ -151,7 +161,7 @@ void main() {
  * the text keeps its own space. `portrait` overrides values on narrow screens.
  */
 const VIEWS = [
-  { yaw: 0.4, pitch: 0.34, distance: 3.9, shift: [0, 0.16], spin: 0.1, size: 1, portrait: { distance: 5.9, shift: [0, 0.03] } },
+  { yaw: -0.22, pitch: 0.16, distance: 4.1, shift: [0, 0.2], spin: 0, size: 0.9, portrait: { distance: 5.8, shift: [0, 0.1], size: 1.7 } },
   { yaw: -0.55, pitch: 0.12, distance: 6.2, shift: [0.44, 0], spin: 0, sweep: 0.8, size: 1, portrait: { distance: 10.6, shift: [-0.05, 0.48] } },
   { yaw: 0.72, pitch: 0.5, distance: 5.7, shift: [0.44, 0], spin: 0.05, size: 1, portrait: { distance: 8.6, shift: [0, 0.44] } },
   { yaw: 0, pitch: 0.95, distance: 4.7, shift: [0.43, 0], spin: 0.04, size: 1, portrait: { distance: 8, shift: [0, 0.36] } },

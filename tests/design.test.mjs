@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { KIND, LAYER_COUNT, SHAPES, createStack, isInsideRing } from '../assets/js/shapes.js';
-import { activeStep, letterWidths, scenePosition } from '../assets/js/timeline.js';
+import { activeStep, scenePosition } from '../assets/js/timeline.js';
 
 test('every shape delivers exactly the requested number of finite points', () => {
   for (const create of SHAPES) {
@@ -41,10 +41,4 @@ test('active step stays in range', () => {
   assert.equal(activeStep(-1, 6), 0);
   assert.equal(activeStep(0.5, 6), 3);
   assert.equal(activeStep(1, 6), 5);
-});
-
-test('letters near the focus are the widest and stay within the font axis', () => {
-  const widths = letterWidths([0.1, 0.5, 0.9], 0.5, { base: 92, amplitude: 62, radius: 0.2, min: 62, max: 125 });
-  assert.equal(Math.max(...widths), widths[1]);
-  assert.ok(widths.every((width) => width >= 62 && width <= 125));
 });
